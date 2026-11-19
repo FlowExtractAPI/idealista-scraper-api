@@ -14,7 +14,7 @@ https://www.youtube.com/watch?v=fuxnnvB5538
 
 This release is a major step up from previous versions. **You can now collect practically every listing for a search area, no matter how large  even regions with tens of thousands of properties.**
 
-Large areas used to hit a hard ceiling: a single Idealista search only ever serves a limited slice of its results, so big regions came back capped and padded with repeats. This version removes that ceiling. Ask for a high `desiredResults` on a large area and the actor delivers a deep, **de-duplicated** result set that reaches far beyond what one search can return  every row is a distinct property.
+Large areas used to hit a hard ceiling: a single Idealista search only ever serves a limited slice of its results, so big regions came back capped and padded with repeats. This version removes that ceiling. Ask for a high `desiredResults` on a large area and the Actor delivers a deep, **de-duplicated** result set that reaches far beyond what one search can return  every row is a distinct property.
 
 It also now handles **every kind of Idealista search URL**, exactly as the website produces it:
 
@@ -23,7 +23,7 @@ It also now handles **every kind of Idealista search URL**, exactly as the websi
 * 🧩 **Select multiple zones**  paste a multi-area URL and get every property across all the zones you picked, in one run.
 * 🔗 **Any Idealista URL**  single property, listing/search, filtered (price, size, type), in any supported language  just copy from your browser and paste it in.
 
-Whatever URL Idealista gives you  however the area is defined  the actor processes it correctly. Filters in the URL (price, size, property subtype, etc.) are fully respected throughout.
+Whatever URL Idealista gives you  however the area is defined  the Actor processes it correctly. Filters in the URL (price, size, property subtype, etc.) are fully respected throughout.
 
 > No special setup is required: paste your URL, set how many results you want, and run.
 
@@ -78,7 +78,7 @@ Complete property intelligence from Idealista listings:
 * **Configurable Results**: Control max properties per listing URL
 * **Error Tracking**: Failed items with detailed error messages
 * **Pagination Support**: Multi-page property collection
-* **Real-time Streaming**: NDJSON format in Standby mode
+* **Real-time Streaming**: NDJSON responses through the server interface
 
 ---
 
@@ -105,7 +105,7 @@ Scrape the listings of one agency, with or without a location:
 
 * `https://www.idealista.fr/en/pro/liberkeys/achat-logement/`
 
-The actor automatically detects which type of URL you provide and handles each accordingly.
+The Actor automatically detects which type of URL you provide and handles each accordingly.
 
 ---
 
@@ -115,7 +115,7 @@ Scrape every property inside a custom area you draw on Idealista's map:
 * `https://www.idealista.it/it/aree/vendita-case/.../lista-mappa?shape=...`
 * `https://www.idealista.fr/en/aires/location-local/.../carte-google?shape=...`
 
-Draw any region on Idealista's map search, copy the URL, and paste it in  the actor scrapes all matching properties within that exact area. Works across Spain, Portugal, Italy and France.
+Draw any region on Idealista's map search, copy the URL, and paste it in  the Actor scrapes all matching properties within that exact area. Works across Spain, Portugal, Italy and France.
 
 ---
 
@@ -127,7 +127,7 @@ Scrape across several neighbourhoods or zones selected together in one search:
 * `https://www.idealista.it/multi/vendita-case/.../`
 * `https://www.idealista.fr/en/multi/location-bureaux/akL,bXZ/`
 
-Select multiple zones on Idealista, copy the URL, and paste it in  the actor scrapes properties from all selected zones in a single run.
+Select multiple zones on Idealista, copy the URL, and paste it in  the Actor scrapes properties from all selected zones in a single run.
 
 ---
 
@@ -138,14 +138,14 @@ Scrape properties around a specific point on the map (the `/point/...` URLs Idea
 * `https://www.idealista.pt/es/point/comprar-casas/.../mapa-google`
 * `https://www.idealista.it/en/point/vendita-uffici/.../lista-mappa`
 
-Search around a spot on Idealista's map, copy the URL, and paste it in  the actor scrapes the properties in that area, with all your filters applied.
+Search around a spot on Idealista's map, copy the URL, and paste it in  the Actor scrapes the properties in that area, with all your filters applied.
 
 > **Note on point URLs:** a map-pin search returns the properties in the surrounding map area. For an exact, precisely-bounded selection, use a hand-drawn **Map-Area** URL (above), which captures the precise region you select.
 
-## 📊 Two Operation Modes
+## 📊 Two ways to use it: input interface and server interface
 
-### ⚡ **NORMAL Mode** (Batch Processing)
-Process property URLs and listing URLs in a single actor run:
+### ⚡ **Input interface** (Actor runs)
+Process property URLs and listing URLs in a single Actor run:
 
 ```json
 {
@@ -159,7 +159,7 @@ Process property URLs and listing URLs in a single actor run:
 }
 ```
 
-In this example, the actor returns:
+In this example, the Actor returns:
 - Up to **10 properties** from the listing URL (`/venta-viviendas/balears-illes/`)
 - **1 property each** from the 3 individual property URLs
 - **Total**: up to 13 properties
@@ -167,25 +167,24 @@ In this example, the actor returns:
 **Output**: Dataset with complete property data for all URLs
 
 ---
-### **ACTOR STANDBY**
 
-### 🔄 **STANDBY Mode** (Real-Time API)
-Keep the actor running as an HTTP server for instant property extraction:
+### 🔄 **Server interface** (call it as an API)
+This Actor is also a **Server Actor**: call it over HTTP from your app, an AI agent or a workflow tool, and the results stream back in the response.
 
-#### **Traditional Run:**
-1. ⏳ Start actor (10-30 seconds)
-2. 🔍 Extract property (5-15 seconds)
-3. 📊 Return results
-4. 🛑 Actor stops
+#### **Input interface:**
+1. ⏳ Start an Actor run (10-30 seconds)
+2. 🔍 Extract properties (5-15 seconds)
+3. 📊 Results land in the run's dataset
+4. 🛑 The run stops
 
-#### **Standby Mode:**
-1. 🔍 Extract instantly (5-15 seconds)
-2. 📊 Return results immediately
-3. 🔄 Stay ready for next request
+#### **Server interface:**
+1. 🔍 Extract right away (5-15 seconds)
+2. 📊 Results stream back in the HTTP response
+3. 🔄 The server stays ready for the next request
 
-**Response: 3x faster with zero startup overhead!**
+The server interface is **multi-tenant**: no run starts in your account, your concurrent-run and memory limits are not used, and you pay only per result delivered — no start fee.
 
-#### **Standby Endpoint Example:**
+#### **Server interface example:**
 ```bash
 curl -X POST https://dz-omar--idealista-scraper-api.apify.actor/ \
   -H "Content-Type: application/json" \
@@ -241,8 +240,8 @@ You pay per result, and the rate follows the record you receive (see the Pricing
 | A listing result whose full details could not be retrieved (returned with search-result data) | Standard |
 | A removed listing, an unknown property ID, or a URL that could not be searched | Not billed |
 
-### **STANDBY Mode Input:**
-Same format, sent as POST body to the standby endpoint.
+### **Server interface input:**
+Same format, sent as the POST body to the Actor's server URL.
 
 ---
 
@@ -363,7 +362,8 @@ curl -X POST "https://dz-omar--idealista-scraper-api.apify.actor?token=YOUR_APIF
 
 ### **Health Check**
 ```bash
-curl -X GET "https://dz-omar--idealista-scraper-api.apify.actor?token=YOUR_APIFY_TOKEN/health"
+curl "https://dz-omar--idealista-scraper-api.apify.actor/health" \
+  -H "Authorization: Bearer YOUR_APIFY_TOKEN"
 ```
 
 ### **Using Token in Query Parameter**
@@ -402,7 +402,7 @@ curl -X POST "https://dz-omar--idealista-scraper-api.apify.actor?token=YOUR_APIF
 | Metric | Value |
 |--------|-------|
 | **Typical Response Time** | 5-15 seconds per property |
-| **Standby Startup** | 0 seconds (pre-loaded) |
+| **Server interface startup** | 0 seconds when a server is ready |
 | **API Success Rate** | 99%+ |
 | **Retry Coverage** | Automatic retries on temporary errors |
 | **Memory Usage** | 128-512 MB configurable |
@@ -412,7 +412,7 @@ curl -X POST "https://dz-omar--idealista-scraper-api.apify.actor?token=YOUR_APIF
 
 ## 🏗️ Highlights
 
-### **STANDBY Mode:**
+### **Server interface:**
 - Always-on HTTP endpoint
 - NDJSON streaming responses
 - Mixed URL handling (property + listing)
@@ -423,7 +423,7 @@ curl -X POST "https://dz-omar--idealista-scraper-api.apify.actor?token=YOUR_APIF
 ### **Listing URLs:**
 - Paste the URL exactly as Idealista shows it
 - Automatic pagination with configurable limits
-- Batch streaming in STANDBY mode
+- Batch streaming through the server interface
 
 ### **Data Quality:**
 - 6 optimized dataset views
@@ -443,13 +443,13 @@ curl -X POST "https://dz-omar--idealista-scraper-api.apify.actor?token=YOUR_APIF
 | **not_found** | No listing exists with this ID | Check the URL |
 | **failed** | Extraction failed | Check error message |
 | **migrating** | Server is migrating | Retry request |
-| **aborting** | Server shutting down | Restart actor |
+| **aborting** | Server shutting down | Send the request again |
 
 ---
 
 ## 💡 Pro Tips
 
-1. **Use Standby for real-time needs** - 3x faster response
+1. **Use the server interface for real-time needs** - no run start, results stream back
 2. **Mix URL types** - Combine property and listing URLs in one request
 3. **Set desiredResults wisely** - Higher values = more data but longer runtime
 4. **Batch requests efficiently** - Multiple URLs in one call
